@@ -1,0 +1,17 @@
+services:
+  agent:
+    build: .
+    container_name: personal-agent
+    restart: unless-stopped
+    env_file: .env
+    volumes:
+      # Persist OAuth tokens across container restarts
+      - ./.tokens:/app/.tokens
+      # Persist generated CVs
+      - ./output:/app/output
+      # Persist logs
+      - ./logs:/app/logs
+      # CV templates (edit on host, read by container)
+      - ./templates:/app/templates
+      # Google OAuth credentials file
+      - ./credentials.json:/app/credentials.json:ro

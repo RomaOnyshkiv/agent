@@ -1,0 +1,20 @@
+# ── Model ────────────────────────────────────────────────────────────────────
+model: claude-sonnet-4-20250514
+max_tokens: 4096
+
+# ── Google OAuth scopes ───────────────────────────────────────────────────────
+gmail_scopes: "https://www.googleapis.com/auth/gmail.readonly"
+drive_scopes: "https://www.googleapis.com/auth/drive.readonly"
+
+# ── Paths ─────────────────────────────────────────────────────────────────────
+output_dir: output/
+templates_dir: templates/
+token_store: .tokens/
+
+# ── Mail summary ──────────────────────────────────────────────────────────────
+mail_max_results: 30
+mail_schedule_hour: 8
+mail_schedule_minute: 0
+
+# ── Telegram ──────────────────────────────────────────────────────────────────
+# telegram_bot_token and telegram_chat_id must be set in .env
