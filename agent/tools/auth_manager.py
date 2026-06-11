@@ -1,4 +1,5 @@
-import pickle
+import json
+import os
 from pathlib import Path
 
 from google.auth.transport.requests import Request
@@ -16,7 +17,8 @@ CREDENTIALS_FILE = Path("credentials.json")
 class AuthManager:
     """Creates, refreshes, and persists Google OAuth2 credentials.
 
-    Tokens are cached in the token_store directory defined in config.yaml.
+    Tokens are cached as JSON in the token_store directory defined in
+    config.yaml, readable only by the current user.
     On first run call get_credentials() — it opens a browser for consent.
     On subsequent runs the cached token is refreshed automatically.
     """
@@ -24,15 +26,19 @@ class AuthManager:
     @staticmethod
     def get_credentials(service: str, scopes: list[str]) -> Credentials:
         token_dir = Path(ConfigReader.get("token_store"))
-        token_dir.mkdir(parents=True, exist_ok=True)
-        token_path = token_dir / f"{service}.pickle"
+        token_dir.mkdir(parents=True, exist_ok=True, mode=0o700)
+        token_path = token_dir / f"{service}.json"
 
         creds: Credentials | None = None
 
         if token_path.exists():
-            with open(token_path, "rb") as f:
-                creds = pickle.load(f)
-            logger.debug("Loaded cached token for %s", service)
+            try:
+                creds = Credentials.from_authorized_user_info(
+                    json.loads(token_path.read_text(encoding="utf-8")), scopes
+                )
+                logger.debug("Loaded cached token for %s", service)
+            except (ValueError, json.JSONDecodeError):
+                logger.warning("Cached token for %s is invalid — re-authenticating", service)
 
         if not creds or not creds.valid:
             if creds and creds.expired and creds.refresh_token:
@@ -50,8 +56,13 @@ class AuthManager:
                 )
                 creds = flow.run_local_server(port=0)
 
-            with open(token_path, "wb") as f:
-                pickle.dump(creds, f)
+            AuthManager._save_token(token_path, creds)
             logger.info("Token saved for %s", service)
 
         return creds
+
+    @staticmethod
+    def _save_token(token_path: Path, creds: Credentials) -> None:
+        fd = os.open(token_path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            f.write(creds.to_json())

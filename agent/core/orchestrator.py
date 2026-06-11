@@ -50,7 +50,7 @@ class Orchestrator:
         logger.info("Running scheduled mail summary")
         try:
             summary = MailSummaryTask().run()
-            logger.info("Scheduled mail summary done:\n%s", summary)
+            logger.info("Scheduled mail summary done (%d chars)", len(summary))
             # TODO: push to Telegram via bot.send_message(CHAT_ID, summary)
         except Exception:
             logger.exception("Scheduled mail summary failed")

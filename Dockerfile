@@ -9,6 +9,10 @@ COPY agent/ ./agent/
 COPY config/ ./config/
 COPY templates/ ./templates/
 
-RUN mkdir -p output .tokens logs
+RUN useradd --create-home --shell /usr/sbin/nologin agent \
+    && mkdir -p output .tokens logs \
+    && chown -R agent:agent /app
+
+USER agent
 
 CMD ["python", "-m", "agent"]

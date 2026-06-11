@@ -80,9 +80,9 @@ async def cmd_mail(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
         # Telegram messages have a 4096-char limit
         for chunk in _split_message(summary):
             await update.message.reply_text(chunk)
-    except Exception as exc:
+    except Exception:
         logger.exception("Mail summary failed")
-        await update.message.reply_text(f"❌ Error: {exc}")
+        await update.message.reply_text("❌ Something went wrong. Check the logs for details.")
 
 
 async def cmd_cv(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
@@ -121,9 +121,9 @@ async def cmd_cv(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
                 filename=output_path.name,
                 caption="Your tailored CV",
             )
-    except Exception as exc:
+    except Exception:
         logger.exception("CV build failed")
-        await update.message.reply_text(f"❌ Error: {exc}")
+        await update.message.reply_text("❌ Something went wrong. Check the logs for details.")
 
 
 async def cmd_jd(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
@@ -156,9 +156,9 @@ async def cmd_jd(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
 
         for chunk in _split_message(reply):
             await update.message.reply_text(chunk, parse_mode="Markdown")
-    except Exception as exc:
+    except Exception:
         logger.exception("JD analysis failed")
-        await update.message.reply_text(f"❌ Error: {exc}")
+        await update.message.reply_text("❌ Something went wrong. Check the logs for details.")
 
 
 async def cmd_search(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
@@ -184,9 +184,9 @@ async def cmd_search(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None
         for f in results:
             lines.append(f"  📄 `{f.name}`\n      _{f.mime_type.split('.')[-1]}_ · {f.modified_time[:10]}")
         await update.message.reply_text("\n".join(lines), parse_mode="Markdown")
-    except Exception as exc:
+    except Exception:
         logger.exception("Drive search failed")
-        await update.message.reply_text(f"❌ Error: {exc}")
+        await update.message.reply_text("❌ Something went wrong. Check the logs for details.")
 
 
 async def cmd_templates(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
@@ -220,6 +220,9 @@ async def cmd_outputs(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
 
 
 async def unknown_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    if not _is_authorised(update):
+        await _deny(update)
+        return
     await update.message.reply_text("Unknown command. Use /help to see what I can do.")
 
 

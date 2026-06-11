@@ -22,8 +22,9 @@ def get_logger(name: str) -> logging.Logger:
     console.setLevel(logging.INFO)
     console.setFormatter(_fmt)
 
+    # INFO, not DEBUG: debug logs include search queries and token activity
     file_handler = logging.FileHandler(LOG_DIR / "agent.log", encoding="utf-8")
-    file_handler.setLevel(logging.DEBUG)
+    file_handler.setLevel(logging.INFO)
     file_handler.setFormatter(_fmt)
 
     logger.addHandler(console)

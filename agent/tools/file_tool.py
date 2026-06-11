@@ -14,8 +14,15 @@ class FileTool:
         self._templates_dir.mkdir(parents=True, exist_ok=True)
         self._output_dir.mkdir(parents=True, exist_ok=True)
 
+    @staticmethod
+    def _safe_join(directory: Path, name: str) -> Path:
+        # Reject names that would escape the directory (path traversal)
+        if Path(name).name != name or name in (".", ".."):
+            raise ValueError(f"Invalid filename: {name!r}")
+        return directory / name
+
     def read_template(self, name: str) -> str:
-        path = self._templates_dir / name
+        path = self._safe_join(self._templates_dir, name)
         if not path.exists():
             raise FileNotFoundError(
                 f"Template '{name}' not found in {self._templates_dir}. "
@@ -28,13 +35,13 @@ class FileTool:
         return [p.name for p in self._templates_dir.glob("*.md")]
 
     def write_output(self, filename: str, content: str) -> Path:
-        path = self._output_dir / filename
+        path = self._safe_join(self._output_dir, filename)
         path.write_text(content, encoding="utf-8")
         logger.info("Output written: %s", path)
         return path
 
     def read_output(self, filename: str) -> str:
-        path = self._output_dir / filename
+        path = self._safe_join(self._output_dir, filename)
         if not path.exists():
             raise FileNotFoundError(f"Output file not found: {path}")
         return path.read_text(encoding="utf-8")
