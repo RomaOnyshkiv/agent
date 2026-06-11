@@ -40,4 +40,16 @@ class DriveSearchTask:
             max_tokens=128,
             messages=[{"role": "user", "content": prompt}],
         )
-        return response.content[0].text.strip().strip("'\"")
+        return self._sanitise_query(response.content[0].text)
+
+    @staticmethod
+    def _sanitise_query(raw: str) -> str:
+        # Model output goes straight into the Drive API — keep only a single
+        # plain query line and reject anything that doesn't look like one.
+        # Strip backticks/fences but not quotes: ' is Drive query syntax.
+        lines = [line.strip().strip("`") for line in raw.strip().splitlines()]
+        lines = [line for line in lines if line]
+        query = lines[0] if lines else ""
+        if not query or len(query) > 500:
+            raise ValueError("Could not build a valid Drive query from the request")
+        return query
